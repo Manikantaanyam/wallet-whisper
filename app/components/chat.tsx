@@ -2,7 +2,7 @@
 
 import returnAnswer from "@/lib/gemini";
 import { SYSTEM_PROMPT } from "@/lib/prompts";
-import get_wallet_balance from "@/lib/tools";
+import { get_transactions, get_wallet_balance } from "@/lib/tools";
 import { Send } from "lucide-react";
 import { useState } from "react";
 
@@ -21,6 +21,8 @@ export default function Chat() {
       if (result.tool === "get_wallet_balance") {
         const balance = await get_wallet_balance(result.address);
         setAnswer(balance);
+      } else if (result.tool === "get_transactions") {
+        const balance = await get_transactions(result.address);
       }
       setLoading(false);
     } catch (e) {
@@ -36,6 +38,7 @@ export default function Chat() {
       <div className="flex items-center border bg-neutral-900 border-neutral-800/70 px-3 py-2 focus-within:border-blue-500 transition rounded-md">
         <input
           type="text"
+          value={question}
           placeholder="ask anything about your or others wallet"
           className="flex-1 bg-transparent text-sm text-white placeholder-neutral-500 outline-none rounded-md p-2"
           onChange={(e) => setQuestion(e.target.value)}
