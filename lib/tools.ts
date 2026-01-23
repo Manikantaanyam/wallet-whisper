@@ -6,6 +6,7 @@ import {
 } from "@solana/web3.js";
 
 const connection = new Connection(clusterApiUrl("devnet"), "confirmed");
+
 export async function get_wallet_balance(userPubKey: string) {
   const address = new PublicKey(userPubKey);
 
@@ -36,10 +37,6 @@ export async function get_transactions(userPubKey: string) {
       signatures.map(async (sig) => {
         const parsed = await connection.getParsedTransaction(sig.signature);
         return {
-          signature: sig.signature,
-          slot: sig.slot,
-          blockTime: sig.blockTime,
-          success: parsed?.meta?.err === null,
           details: parsed,
         };
       }),
@@ -47,7 +44,7 @@ export async function get_transactions(userPubKey: string) {
 
     console.log("transactions", transactions);
 
-    return signatures;
+    return transactions;
   } catch (e) {
     console.log("Error occured while fetching transactions", e);
   }

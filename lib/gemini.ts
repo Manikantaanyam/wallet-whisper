@@ -2,7 +2,7 @@
 
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({});
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 export default async function returnAnswer(
   prompt: string,
@@ -15,7 +15,7 @@ export default async function returnAnswer(
       systemInstruction: systemInstrPrompt,
     },
   });
-  console.log("resop", response.text);
+  console.log("response", response.text);
 
   return response.text;
 }
