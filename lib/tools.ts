@@ -1,3 +1,4 @@
+import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import {
   clusterApiUrl,
   Connection,
@@ -47,5 +48,45 @@ export async function get_transactions(userPubKey: string) {
     return transactions;
   } catch (e) {
     console.log("Error occured while fetching transactions", e);
+  }
+}
+
+export async function getTokenAccounts(userPubKey: string) {
+  const address = new PublicKey(userPubKey);
+  if (!address || !userPubKey) return "Public key is not provided";
+
+  try {
+    const [legacyResponse, extensionResponse] = await Promise.all([
+      connection.getParsedTokenAccountsByOwner(address, {
+        programId: TOKEN_PROGRAM_ID,
+      }),
+      connection.getParsedTokenAccountsByOwner(address, {
+        programId: TOKEN_2022_PROGRAM_ID,
+      }),
+    ]);
+
+    const allTokenAccounts = [
+      ...legacyResponse.value,
+      ...extensionResponse.value,
+    ];
+
+    if (allTokenAccounts.length == 0) {
+      return "No tokens Exist for this address";
+    }
+
+    const tokenBalances = allTokenAccounts.map((acc) => {
+      const { info } = acc.account.data.parsed;
+      return {
+        mint: info.mint,
+        tokenAccount: acc.pubkey.toBase58(),
+        uiAmount: info.tokenAmount.uiAmount,
+        decimals: info.tokenAmount.decimals,
+        programId: acc.account.owner.toBase58(),
+      };
+    });
+
+    return tokenBalances;
+  } catch (e) {
+    console.log("Error while fetching tokens", e);
   }
 }
